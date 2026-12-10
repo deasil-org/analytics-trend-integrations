@@ -21,8 +21,8 @@
     "@analyticstrend/event-schema": "workspace:*"
   },
   "devDependencies": {
-    "typescript": "^7.0.0",
-    "vitest": "^5.0.0"
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
   },
   "description": "Queue, batching and retry shared by the AnalyticsTrend browser SDKs. Platform-agnostic.",
   "keywords": [

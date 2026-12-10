@@ -13,12 +13,12 @@
     "postinstall": "wxt prepare"
   },
   "dependencies": {
-    "@analyticstrend/extension": "^0.6.0",
-    "@analyticstrend/wxt-analytics": "^0.1.0",
-    "@wxt-dev/analytics": "0.5.4"
+    "@analyticstrend/extension": "0.6.1",
+    "@analyticstrend/wxt-analytics": "0.1.2",
+    "@wxt-dev/analytics": "0.5.9"
   },
   "devDependencies": {
-    "typescript": "^5.9.3",
-    "wxt": "^0.21.4"
+    "typescript": "7.0.2",
+    "wxt": "0.21.5"
   }
 }

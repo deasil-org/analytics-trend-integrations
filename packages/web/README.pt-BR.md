@@ -4,6 +4,9 @@
 
 Análise de produto para sites. Sem cookies, sem impressão digital, sem dados pessoais.
 
+Leve: a tag script tem cerca de 4 KB comprimida com gzip, e `init` e `track` ficam abaixo de
+4 KB quando o seu bundler os inclui.
+
 ```bash
 npm install @analyticstrend/web
 ```

@@ -1,10 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { buildScript } from "./build-script.mjs";
+import { buildAppBundle, buildScript } from "./build-script.mjs";
 
 // Narrowly typed, as version.test.ts does, because this package carries no
 // Node types: it ships inside customers' pages and stays dependency-light.
 type Crypto = { createHash(algorithm: string): { update(data: Uint8Array): { digest(encoding: "base64"): string } } };
 const NODE_CRYPTO = "node:crypto";
+type Zlib = { gzipSync(data: Uint8Array, options: { level: number }): Uint8Array };
+const NODE_ZLIB = "node:zlib";
+const gzipped = async (bytes: Uint8Array) => ((await import(NODE_ZLIB)) as Zlib).gzipSync(bytes, { level: 9 }).length;
+
+// The README, the docs and llms.txt say the script tag is about 4 KB gzipped
+// and the package under 4 KB bundled. Past these, the wording changes too.
+describe("the size the docs give", () => {
+  it("keeps the script tag at about 4 KB gzipped", async () => {
+    expect(await gzipped(await buildScript())).toBeLessThanOrEqual(4.5 * 1024);
+  });
+
+  it("keeps init and track under 4 KB gzipped when an app bundles them", async () => {
+    expect(await gzipped(await buildAppBundle())).toBeLessThan(4 * 1024);
+  });
+});
 
 describe("the script-tag build", () => {
   // The docs publish this file's integrity hash, so the same source has to

@@ -4,6 +4,9 @@
 
 Analítica de producto para sitios web. Sin cookies, sin huella digital, sin datos personales.
 
+Ligero: la etiqueta script pesa unos 4 KB comprimida con gzip, e `init` y `track` menos de 4 KB
+cuando tu empaquetador los incluye.
+
 ```bash
 npm install @analyticstrend/web
 ```

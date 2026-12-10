@@ -4,6 +4,9 @@
 
 Produktanalyse für Websites. Keine Cookies, kein Fingerprinting, keine personenbezogenen Daten.
 
+Leichtgewichtig: Das Script-Tag ist mit gzip komprimiert etwa 4 KB groß, `init` und `track`
+bleiben unter 4 KB, wenn Ihr Bundler sie einbindet.
+
 ```bash
 npm install @analyticstrend/web
 ```

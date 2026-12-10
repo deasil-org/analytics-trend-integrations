@@ -4,6 +4,9 @@
 
 Product analytics for websites. No cookies, no fingerprinting, no personal data.
 
+Lightweight: the script tag is about 4 KB gzipped, and `init` and `track` come to under 4 KB
+when your bundler builds them in.
+
 ```bash
 npm install @analyticstrend/web
 ```

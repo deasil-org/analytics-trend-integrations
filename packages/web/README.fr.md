@@ -5,6 +5,9 @@
 Analyse produit pour les sites web. Sans cookies, sans empreinte numérique, sans données
 personnelles.
 
+Léger : la balise script pèse environ 4 Ko compressée avec gzip, et `init` et `track` moins de
+4 Ko une fois intégrés par votre bundler.
+
 ```bash
 npm install @analyticstrend/web
 ```

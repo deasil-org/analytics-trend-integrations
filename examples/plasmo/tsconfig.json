@@ -2,5 +2,9 @@
   "extends": "plasmo/templates/tsconfig.base",
   "include": [".plasmo/index.d.ts", "./**/*.ts", "./**/*.tsx"],
   "exclude": ["node_modules"],
-  "compilerOptions": { "paths": { "~*": ["./*"] }, "baseUrl": "." }
+  "compilerOptions": {
+    "moduleResolution": "bundler",
+    "types": ["node", "chrome"],
+    "paths": { "~*": ["./*"] }
+  }
 }

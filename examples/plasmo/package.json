@@ -10,27 +10,34 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@analyticstrend/extension": "^0.6.0",
+    "@analyticstrend/extension": "0.6.1",
     "plasmo": "0.90.5",
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },
   "devDependencies": {
-    "@types/chrome": "^0.1.0",
-    "@types/node": "^24.0.0",
-    "@types/react": "^18.3.0",
-    "@types/react-dom": "^18.3.0",
-    "typescript": "^5.9.3"
+    "@types/chrome": "0.3.9",
+    "@types/node": "24.19.4",
+    "@types/react": "18.3.32",
+    "@types/react-dom": "18.3.7",
+    "typescript": "7.0.2"
   },
   "manifest": {
-    "permissions": ["storage"],
+    "permissions": [
+      "storage"
+    ],
     "browser_specific_settings": {
       "gecko": {
         "id": "plasmo-example@analyticstrend.com",
         "strict_min_version": "140.0",
         "data_collection_permissions": {
-          "required": ["none"],
-          "optional": ["technicalAndInteraction", "locationInfo"]
+          "required": [
+            "none"
+          ],
+          "optional": [
+            "technicalAndInteraction",
+            "locationInfo"
+          ]
         }
       }
     }

@@ -8,6 +8,12 @@
     "build": "vite build && vite build --mode firefox",
     "typecheck": "tsc --noEmit"
   },
-  "dependencies": { "@analyticstrend/extension": "^0.6.0" },
-  "devDependencies": { "@crxjs/vite-plugin": "^3.0.0", "typescript": "^5.9.3", "vite": "^8.3.2" }
+  "dependencies": {
+    "@analyticstrend/extension": "0.6.1"
+  },
+  "devDependencies": {
+    "@crxjs/vite-plugin": "3.0.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  }
 }

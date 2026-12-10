@@ -18,8 +18,8 @@
     "prepublishOnly": "node ../../scripts/require-pnpm-publish.mjs"
   },
   "devDependencies": {
-    "typescript": "^7.0.0",
-    "vitest": "^5.0.0"
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
   },
   "description": "Wire contract and validation shared by the AnalyticsTrend collector and SDKs. Dependency-free by design.",
   "keywords": [

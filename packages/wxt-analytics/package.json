@@ -30,16 +30,16 @@
     "prepublishOnly": "node ../../scripts/require-pnpm-publish.mjs"
   },
   "dependencies": {
-    "@analyticstrend/extension": "^0.6.0"
+    "@analyticstrend/extension": "0.6.1"
   },
   "peerDependencies": {
     "@wxt-dev/analytics": ">=0.5.4 <0.6.0"
   },
   "devDependencies": {
-    "@wxt-dev/analytics": "0.5.4",
-    "typescript": "^5.9.3",
-    "vitest": "^5.0.0",
-    "wxt": "^0.21.4"
+    "@wxt-dev/analytics": "0.5.9",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "wxt": "0.21.5"
   },
   "license": "MIT",
   "homepage": "https://analyticstrend.com/docs/guide/install-wxt",
@@ -49,11 +49,24 @@
     "url": "git+https://github.com/deasil-org/analytics-trend-integrations.git",
     "directory": "packages/wxt-analytics"
   },
-  "files": ["dist", "README.md", "README.fr.md", "README.es.md", "README.pt-BR.md", "README.de.md", "LICENSE"],
+  "files": [
+    "dist",
+    "README.md",
+    "README.fr.md",
+    "README.es.md",
+    "README.pt-BR.md",
+    "README.de.md",
+    "LICENSE"
+  ],
   "publishConfig": {
     "access": "public",
     "main": "./dist/index.js",
     "types": "./dist/index.d.ts",
-    "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } }
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
   }
 }

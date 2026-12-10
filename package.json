@@ -2,7 +2,7 @@
   "name": "analytics-trend-integrations",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@11.25.0",
+  "packageManager": "pnpm@12.26.0",
   "engines": {
     "node": "^24.22.3"
   },
@@ -21,6 +21,6 @@
     "lint": "node scripts/no-prettier.mjs"
   },
   "devDependencies": {
-    "oxfmt": "^0.78.0"
+    "oxfmt": "0.81.0"
   }
 }

@@ -18,5 +18,11 @@
   "Count clicks on links to other sites, and file downloads": "Compter les clics vers d’autres sites et les téléchargements de fichiers",
   "The script ships inside this plugin and loads from your own site. It sets no cookies.": "Le script est fourni avec cette extension et se charge depuis votre propre site. Il ne dépose aucun cookie.",
   "How to install, leave yourself out and check it works": "Installer, vous exclure du comptage et vérifier que tout fonctionne",
-  "Your projects in AnalyticsTrend": "Vos projets dans AnalyticsTrend"
+  "Your projects in AnalyticsTrend": "Vos projets dans AnalyticsTrend",
+  "Storage": "Stockage",
+  "Storage: keep a random ID in visitors’ browsers": "Stockage : garder un identifiant aléatoire dans le navigateur des visiteurs",
+  "Off, nothing is stored on visitors’ devices, and AnalyticsTrend needs no consent banner. A visitor is recognised for one day, so retention and new vs returning visitors leave them out.": "Désactivé, rien n’est enregistré sur les appareils des visiteurs, et AnalyticsTrend ne demande aucune bannière de consentement. Un visiteur est reconnu pendant une journée : la rétention, les nouveaux visiteurs et les visiteurs de retour le laissent donc de côté.",
+  "On, a random ID stays in each visitor’s browser, so they are recognised from day to day. In the EU and the UK that usually needs the visitor’s consent first. Tick it only when Storage is on in your project’s settings.": "Activé, un identifiant aléatoire reste dans le navigateur de chaque visiteur, qui est ainsi reconnu d’un jour à l’autre. Dans l’UE et au Royaume-Uni, cela demande en général d’abord le consentement du visiteur. Ne cochez la case que si le stockage est activé dans les paramètres de votre projet.",
+  "When to turn Storage on": "Quand activer le stockage",
+  "Nothing is stored in your browser. To count you once a day, AnalyticsTrend makes a code from your IP address and browser with a secret that is deleted at the end of the day, so you can’t be recognised the next day.": "Rien n’est enregistré dans votre navigateur. Pour vous compter une fois par jour, AnalyticsTrend calcule un code à partir de votre adresse IP et de votre navigateur avec un secret supprimé à la fin de la journée : vous ne pouvez donc pas être reconnu le lendemain."
 }

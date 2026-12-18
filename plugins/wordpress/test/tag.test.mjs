@@ -83,3 +83,15 @@ test("serves the bundled script, not a CDN", async () => {
   assert.match(body, /analyticstrend/i);
   assert.ok(body.length > 1000);
 });
+
+test("the tag says data-storage on only when the box is ticked", async () => {
+  await setOption("analyticstrend_write_key", KEY);
+  await setOption("analyticstrend_storage", "0");
+  let [tag] = scripts(await headAs(wp, null));
+  assert.doesNotMatch(tag, /data-storage/);
+
+  await setOption("analyticstrend_storage", "1");
+  [tag] = scripts(await headAs(wp, null));
+  assert.match(tag, /data-storage="on"/);
+  await setOption("analyticstrend_storage", "0");
+});

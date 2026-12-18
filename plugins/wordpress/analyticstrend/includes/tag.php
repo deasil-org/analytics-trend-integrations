@@ -38,6 +38,10 @@ function analyticstrend_print_tag(): void {
 		$attributes['data-outbound-links'] = 'true';
 		$attributes['data-file-downloads'] = 'true';
 	}
+	// Only then does the script keep an ID in the visitor's browser.
+	if ( '1' === get_option( 'analyticstrend_storage', '0' ) ) {
+		$attributes['data-storage'] = 'on';
+	}
 	wp_print_script_tag( $attributes );
 }
 add_action( 'wp_head', 'analyticstrend_print_tag' );

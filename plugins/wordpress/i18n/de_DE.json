@@ -18,5 +18,11 @@
   "Count clicks on links to other sites, and file downloads": "Klicks auf Links zu anderen Websites und Datei-Downloads zählen",
   "The script ships inside this plugin and loads from your own site. It sets no cookies.": "Das Script ist Teil dieses Plugins und wird von Ihrer eigenen Website geladen. Es setzt keine Cookies.",
   "How to install, leave yourself out and check it works": "Installieren, sich selbst ausnehmen und prüfen, ob es funktioniert",
-  "Your projects in AnalyticsTrend": "Ihre Projekte in AnalyticsTrend"
+  "Your projects in AnalyticsTrend": "Ihre Projekte in AnalyticsTrend",
+  "Storage": "Speicherung",
+  "Storage: keep a random ID in visitors’ browsers": "Speicherung: eine zufällige ID im Browser der Besucher behalten",
+  "Off, nothing is stored on visitors’ devices, and AnalyticsTrend needs no consent banner. A visitor is recognised for one day, so retention and new vs returning visitors leave them out.": "Aus: Auf den Geräten der Besucher wird nichts gespeichert, und AnalyticsTrend braucht kein Einwilligungsbanner. Ein Besucher wird einen Tag lang erkannt, daher lassen Bindung sowie neue und wiederkehrende Besucher ihn aus.",
+  "On, a random ID stays in each visitor’s browser, so they are recognised from day to day. In the EU and the UK that usually needs the visitor’s consent first. Tick it only when Storage is on in your project’s settings.": "An: Eine zufällige ID bleibt im Browser jedes Besuchers, der so von Tag zu Tag erkannt wird. In der EU und im Vereinigten Königreich braucht das meist zuerst die Einwilligung des Besuchers. Setzen Sie das Häkchen nur, wenn die Speicherung in den Einstellungen Ihres Projekts an ist.",
+  "When to turn Storage on": "Wann Sie die Speicherung einschalten",
+  "Nothing is stored in your browser. To count you once a day, AnalyticsTrend makes a code from your IP address and browser with a secret that is deleted at the end of the day, so you can’t be recognised the next day.": "In Ihrem Browser wird nichts gespeichert. Um Sie einmal am Tag zu zählen, bildet AnalyticsTrend aus Ihrer IP-Adresse und Ihrem Browser einen Code mit einem Geheimnis, das am Ende des Tages gelöscht wird, sodass Sie am nächsten Tag nicht wiedererkannt werden können."
 }

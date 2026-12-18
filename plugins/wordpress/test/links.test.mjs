@@ -46,6 +46,28 @@ test("suggests privacy-page text that links our privacy policy", async () => {
   assert.doesNotMatch(text, /compliant/i);
 });
 
+// The suggested wording follows the Storage box: nothing stored by default,
+// a random identifier only when it is ticked.
+test("the privacy-page text says what is stored, by the Storage box", async () => {
+  const suggested = () =>
+    wp.php(`${asAdmin()}
+    require_once ABSPATH . "wp-admin/includes/class-wp-privacy-policy-content.php";
+    set_current_screen("options-privacy");
+    do_action("admin_init");
+    foreach (WP_Privacy_Policy_Content::get_suggested_policy_text() as $p) if ($p["plugin_name"] === "AnalyticsTrend") echo $p["policy_text"];
+  `);
+  await wp.php(`update_option("analyticstrend_storage", "0");`);
+  let text = await suggested();
+  assert.match(text, /Nothing is stored in your browser/);
+  assert.doesNotMatch(text, /keeps a random identifier/);
+
+  await wp.php(`update_option("analyticstrend_storage", "1");`);
+  text = await suggested();
+  assert.match(text, /keeps a random identifier/);
+  assert.doesNotMatch(text, /Nothing is stored in your browser/);
+  await wp.php(`update_option("analyticstrend_storage", "0");`);
+});
+
 test("has no Powered-by link on the public site", async () => {
   await wp.php(`update_option("analyticstrend_write_key", "${KEY}");`);
   const html = await wp.page("/");

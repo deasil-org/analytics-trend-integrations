@@ -4,7 +4,7 @@ Tags: analytics, statistics, privacy, cookieless, stats
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,7 +36,7 @@ The plugin's own source, and the scripts that copy the built file into it, build
 
 This plugin sends page views to AnalyticsTrend, a web analytics service run by Deasil, so that you can see them in your AnalyticsTrend project. Nothing is sent until you save a write key.
 
-The plugin itself makes no request to any server. Each visitor's browser runs the bundled script, which sends an event to AnalyticsTrend at analyticstrend.com when a page is viewed, when the page is left (how long it was visible), and, if you turn them on, when a link to another site is followed or a file is downloaded. Each event carries the page's path, the referring site's hostname, any campaign tags (such as utm_source) on the landing address, how long the page was visible, and a random identifier the browser keeps for your site. From the request, AnalyticsTrend reads the country (and in some countries the region), the browser, operating system and device type, and the browser's language. The IP address is used to find the country and is then discarded, never stored.
+The plugin itself makes no request to any server. Each visitor's browser runs the bundled script, which sends an event to AnalyticsTrend at analyticstrend.com when a page is viewed, when the page is left (how long it was visible), and, if you turn them on, when a link to another site is followed or a file is downloaded. Each event carries the page's path, the referring site's hostname, any campaign tags (such as utm_source) on the landing address, and how long the page was visible. By default nothing is stored in the browser: AnalyticsTrend recognises a visitor for one day, by a hash of the IP address and browser made with a secret that is deleted at the end of the day. Only with Storage ticked does the browser keep a random identifier for your site, and then the events carry it. From the request, AnalyticsTrend reads the country (and in some countries the region), the browser, operating system and device type, and the browser's language. The IP address is used to find the country, and for that day's hash, and is then discarded, never stored.
 
 * Terms of service: [https://analyticstrend.com/terms](https://analyticstrend.com/terms)
 * Privacy policy: [https://analyticstrend.com/privacy](https://analyticstrend.com/privacy)
@@ -75,7 +75,7 @@ Yes. The script exposes window.analyticsTrend, so a theme or another plugin can 
 
 = Does it need a cookie banner? =
 
-AnalyticsTrend sets no cookies. Whether your site needs a banner depends on everything else on it, and on the law where you and your visitors are.
+AnalyticsTrend sets no cookies, and by default stores nothing in visitors' browsers. With Storage ticked it keeps a random ID there, which in the EU and the UK usually needs their consent first. Whether your site needs a banner depends on everything else on it, and on the law where you and your visitors are.
 
 == Screenshots ==
 
@@ -84,5 +84,14 @@ AnalyticsTrend sets no cookies. Whether your site needs a banner depends on ever
 
 == Changelog ==
 
+= 1.1.0 =
+* Storage, off by default. Visitors' browsers now keep nothing: a visitor is recognised for one day, so retention and new vs returning visitors leave them out. Tick Storage, and turn it on in your project's settings, to keep a random ID in visitors' browsers as 1.0.0 did. In the EU and the UK that usually needs their consent first.
+* The bundled script is @analyticstrend/web 0.10.0.
+
 = 1.0.0 =
 * First version: the AnalyticsTrend script on every public page, with the write key, leaving out administrators and editors, and optional link and download events.
+
+== Upgrade Notice ==
+
+= 1.1.0 =
+Visitors' browsers now keep nothing by default. To keep a stored ID, tick Storage in Settings → AnalyticsTrend and turn it on in your project's settings.

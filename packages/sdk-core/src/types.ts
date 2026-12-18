@@ -60,7 +60,10 @@ export type ClientOptions = {
   // extension SDK answers it from Firefox's locationInfo permission.
   locationAllowed?: () => boolean | Promise<boolean>;
   appVersion?: string;
-  anonymousId: string;
+  // Left out by a website with Storage off, which keeps nothing on the device:
+  // its batches go without one, and the collector counts the visitor by the
+  // day's hash.
+  anonymousId?: string;
   storage: StorageAdapter;
   transport: TransportAdapter;
   maxQueue?: number;

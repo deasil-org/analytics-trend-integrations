@@ -320,3 +320,30 @@ describe("$engaged_ms", () => {
     expect(LIMITS.MAX_ENGAGED_MS).toBe(1_800_000);
   });
 });
+
+describe("validateEnvelope and the visitor ID", () => {
+  // A website with Storage off keeps nothing on the device, so its batches
+  // carry no ID and the collector counts the visitor by the day's hash. An
+  // extension or an app always has an ID of its own.
+  it("a web batch may come without an ID", () => {
+    for (const anonymousId of [undefined, null, ""]) {
+      const result = validateEnvelope(validBatch({ client: "web", anonymousId }));
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect("anonymousId" in result.envelope).toBe(false);
+    }
+    const tooLong = validateEnvelope(validBatch({ client: "web", anonymousId: "x".repeat(65) }));
+    expect(tooLong).toEqual({ ok: false, error: "anonymousId must be at most 64 characters" });
+    const kept = validateEnvelope(validBatch({ client: "web" }));
+    expect(kept.ok && kept.envelope.anonymousId).toBe("11111111-2222-3333-4444-555555555555");
+  });
+
+  it("an extension or app batch without an ID is refused", () => {
+    for (const client of ["extension", "app"]) {
+      expect(validateEnvelope(validBatch({ client, anonymousId: undefined }))).toEqual({
+        ok: false,
+        error: "anonymousId is required",
+      });
+    }
+  });
+});

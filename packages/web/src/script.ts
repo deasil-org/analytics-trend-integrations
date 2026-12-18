@@ -19,7 +19,8 @@ export type ScriptConfig = Partial<
     | "engagement"
     | "respectGpc"
     | "clearOnGpc"
-    | "countAutomated",
+    | "countAutomated"
+    | "storage",
     string
   >
 >;
@@ -93,6 +94,8 @@ export function startFromScript(
     ...(data.respectGpc === "false" ? { respectGlobalPrivacyControl: false } : {}),
     ...(data.clearOnGpc === "true" ? { clearDataOnGlobalPrivacyControl: true } : {}),
     ...(data.countAutomated === "true" ? { countAutomatedBrowsers: true } : {}),
+    // Unchanged: init keeps an ID only for exactly "on".
+    ...(data.storage !== undefined ? { storage: data.storage } : {}),
   });
   win.analyticsTrend = client;
   win.analyticsTrendStartedKey = data.writeKey;

@@ -19,8 +19,9 @@ const analytics = init({ writeKey: "wk_your_key_here" });
 analytics.track("page_view");
 ```
 
-O `init` envia o que sobrou de uma visita anterior e esvazia a fila de novo quando a pessoa sai da
-página.
+O `init` envia os eventos quando a pessoa sai da página, e antes se já houver bastantes
+esperando. Os que ainda não saíram quando a página vai embora se perdem: a fila fica na memória,
+nunca no dispositivo.
 
 **Aplicativos de página única precisam de mais uma linha.** O `init` roda uma vez por carregamento
 de documento, então sozinho ele conta só os primeiros carregamentos, e a navegação no lado do
@@ -36,6 +37,26 @@ Só o caminho conta: uma nova query string ou um novo fragmento, sozinhos, são 
 seu aplicativo já envia o próprio `page_view` a cada mudança de rota, uma visualização de página
 da página que acabou de ser contada não é enviada de novo, então ativar essa opção não conta uma
 página duas vezes. A tag script conta as visualizações de página assim por padrão.
+
+## Armazenamento
+
+Por padrão nada fica guardado no dispositivo do visitante e nenhum ID é enviado. O AnalyticsTrend
+reconhece o visitante durante um dia, por um hash cujo segredo é apagado quando o dia termina,
+então a retenção e os visitantes novos e recorrentes o deixam de fora. Para guardar um ID
+aleatório no navegador do visitante, ative o armazenamento nas configurações do projeto e passe
+`storage: "on"`:
+
+```js
+const analytics = init({ writeKey: "wk_your_key_here", storage: "on" });
+```
+
+Na tag script, é `data-storage="on"`. Só o valor exato `on` guarda um ID; qualquer outro valor
+não guarda nada. O ID, `analyticstrend.anonymousId` no armazenamento local, é a única coisa
+guardada. Onde a lei pede antes o consentimento, passe `on` só aos visitantes que aceitaram.
+Quando ativar e o que isso pede de você: https://analyticstrend.com/docs/pt/guide/storage
+
+**Mudou na 0.10.0:** as versões anteriores sempre guardavam um ID. Para mantê-lo, adicione
+`storage: "on"`.
 
 ## O que é capturado
 

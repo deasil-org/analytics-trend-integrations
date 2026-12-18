@@ -20,8 +20,9 @@ const analytics = init({ writeKey: "wk_your_key_here" });
 analytics.track("page_view");
 ```
 
-`init` envoie ce qui restait d’une visite précédente, et vide de nouveau la file au moment où la
-page est quittée.
+`init` envoie les événements au moment où la page se ferme, et plus tôt dès qu’assez attendent.
+Ceux qui ne sont pas encore partis quand la page s’en va sont perdus : la file est gardée en
+mémoire, jamais sur l’appareil.
 
 **Les applications monopages ont besoin d’une ligne de plus.** `init` s’exécute une fois par
 chargement de document : seul, il ne compte donc que les premiers chargements, et la navigation
@@ -38,6 +39,27 @@ désignent la même page. Si votre application envoie déjà son propre `page_vi
 changement de route, une page vue pour la page tout juste comptée n’est pas envoyée de nouveau :
 activer cette option ne compte donc pas une page deux fois. La balise script compte les pages vues
 de cette façon par défaut.
+
+## Stockage
+
+Par défaut, rien n’est enregistré sur l’appareil du visiteur et aucun identifiant n’est envoyé.
+AnalyticsTrend reconnaît le visiteur pendant une journée, par une empreinte dont le secret est
+supprimé une fois la journée finie : la rétention et les nouveaux visiteurs et visiteurs de
+retour le laissent donc de côté. Pour garder un identifiant aléatoire dans le navigateur du
+visiteur, activez le stockage dans les paramètres du projet et passez `storage: "on"` :
+
+```js
+const analytics = init({ writeKey: "wk_your_key_here", storage: "on" });
+```
+
+Sur la balise script, c’est `data-storage="on"`. Seule la valeur exacte `on` enregistre un
+identifiant ; toute autre valeur n’enregistre rien. L’identifiant, `analyticstrend.anonymousId`
+dans le stockage local, est la seule chose enregistrée. Là où la loi demande d’abord le
+consentement, ne passez `on` qu’aux visiteurs qui ont accepté. Quand l’activer, et ce que cela
+vous demande : https://analyticstrend.com/docs/fr/guide/storage
+
+**Changé en 0.10.0 :** les versions précédentes enregistraient toujours un identifiant. Pour en
+garder un, ajoutez `storage: "on"`.
 
 ## Ce qui est capturé
 

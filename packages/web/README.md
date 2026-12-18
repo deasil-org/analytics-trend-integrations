@@ -19,8 +19,8 @@ const analytics = init({ writeKey: "wk_your_key_here" });
 analytics.track("page_view");
 ```
 
-`init` sends anything left over from a previous visit, and flushes again as the page is
-leaving.
+`init` sends events as the page is leaving, and sooner once enough are waiting. Events still
+unsent when the page goes away are lost: the queue is kept in memory, never on the device.
 
 **Single-page applications need one more line.** `init` runs once per document load, so on its
 own it counts first loads only, and client-side navigation fires nothing. Pass
@@ -35,6 +35,24 @@ Only the path counts: a new query string or hash alone is the same page. If your
 sends its own `page_view` on each route change, a page view for the page just counted is not
 sent again, so turning this on does not count a page twice. The script tag counts page views
 this way by default.
+
+## Storage
+
+By default nothing is stored on the visitor's device and no ID is sent. AnalyticsTrend
+recognises the visitor for one day, by a hash whose secret is deleted once the day is over, so
+retention and new vs returning visitors leave them out. To keep a random ID in the visitor's
+browser, turn Storage on in the project's settings and pass `storage: "on"`:
+
+```js
+const analytics = init({ writeKey: "wk_your_key_here", storage: "on" });
+```
+
+On the script tag, that is `data-storage="on"`. Only the exact value `on` stores an ID; any other
+value stores nothing. The ID, `analyticstrend.anonymousId` in local storage, is the only thing
+stored. Where the law asks for consent first, pass `on` only to visitors who agreed. When to turn
+it on, and what it asks of you: https://analyticstrend.com/docs/guide/storage
+
+**Changed in 0.10.0:** earlier versions always stored an ID. To keep one, add `storage: "on"`.
 
 ## What is captured
 

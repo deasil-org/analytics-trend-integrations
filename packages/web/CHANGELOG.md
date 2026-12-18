@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.0
+
+- **Breaking: nothing is stored on the device unless `storage` is `"on"`.** By default the SDK no longer keeps an ID in local storage and sends batches without one; the collector counts each visitor by a hash that lasts one day, so retention and new vs returning visitors leave them out. To keep a stored ID as before, turn Storage on in the project's settings and add `storage: "on"` to `init`, or `data-storage="on"` to the script tag. Only the exact value `on` stores an ID. Every load without it removes an ID an earlier version stored, with `removeItem` alone.
+- **The queue of unsent events is kept in memory, in both modes**, so `analyticstrend.anonymousId` is the only thing ever stored. Events still unsent when the page goes away are lost rather than sent on the next load, and every load removes the `analyticstrend.queue.<write key>` key earlier versions left, without sending what it held. `createLocalStorageAdapter` is gone.
+
 ## 0.9.0
 
 - **Breaking: the client is `window.analyticsTrend`.** The script tag exposes its client as `window.analyticsTrend`, camel case with the T capitalised, as `window.analyticsTrendConfig` and `window.analyticsTrendQueue` are. `window.analyticstrend` is no longer set, with no alias, so a page that calls `window.analyticstrend.track("signup")` must call `window.analyticsTrend.track("signup")` instead. A copy of 0.8.0 on the same page as 0.9.0 does not see it as a client with the same key, so keep one version on a page. Nothing changes for `init`, which returns the client as before.

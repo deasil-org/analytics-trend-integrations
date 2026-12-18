@@ -19,8 +19,9 @@ const analytics = init({ writeKey: "wk_your_key_here" });
 analytics.track("page_view");
 ```
 
-`init` sendet, was von einem früheren Besuch übrig ist, und leert die Warteschlange erneut, wenn
-die Seite verlassen wird.
+`init` sendet Events, wenn die Seite verlassen wird, und früher, sobald genug warten. Was beim
+Verlassen der Seite noch nicht gesendet ist, geht verloren: Die Warteschlange liegt im Speicher,
+nie auf dem Gerät.
 
 **Single-Page-Apps brauchen eine Zeile mehr.** `init` läuft einmal pro Laden eines Dokuments
 und zählt für sich allein daher nur das erste Laden; clientseitige Navigation löst nichts aus.
@@ -36,6 +37,27 @@ Nur der Pfad zählt: Ein neuer Query-String oder ein neues Fragment allein ist d
 Sendet Ihre App bei jedem Routenwechsel bereits ihren eigenen `page_view`, wird ein Seitenaufruf
 für die gerade gezählte Seite nicht erneut gesendet; mit dieser Option wird eine Seite also nicht
 doppelt gezählt. Das Script-Tag zählt Seitenaufrufe standardmäßig auf diese Weise.
+
+## Speicherung
+
+Standardmäßig wird nichts auf dem Gerät des Besuchers gespeichert und keine ID gesendet.
+AnalyticsTrend erkennt den Besucher einen Tag lang, über einen Hash, dessen Geheimnis nach dem
+Ende des Tages gelöscht wird; Bindung sowie neue und wiederkehrende Besucher lassen ihn daher
+aus. Um eine zufällige ID im Browser des Besuchers zu behalten, schalten Sie die Speicherung in
+den Einstellungen des Projekts ein und übergeben Sie `storage: "on"`:
+
+```js
+const analytics = init({ writeKey: "wk_your_key_here", storage: "on" });
+```
+
+Am Script-Tag ist das `data-storage="on"`. Nur der genaue Wert `on` speichert eine ID; jeder
+andere Wert speichert nichts. Die ID, `analyticstrend.anonymousId` im lokalen Speicher, ist das
+Einzige, was gespeichert wird. Wo das Gesetz zuerst eine Einwilligung verlangt, übergeben Sie
+`on` nur Besuchern, die zugestimmt haben. Wann Sie sie einschalten und was das von Ihnen
+verlangt: https://analyticstrend.com/docs/de/guide/storage
+
+**Geändert in 0.10.0:** Frühere Versionen haben immer eine ID gespeichert. Um eine zu behalten,
+fügen Sie `storage: "on"` hinzu.
 
 ## Was erfasst wird
 

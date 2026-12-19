@@ -6,9 +6,14 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// The translations this plugin ships, loaded by file. WordPress fetches a
+// plugin's translations from translate.wordpress.org on its own, but only once
+// they are there; until then these files are the plugin's French, Spanish,
+// Portuguese and German. From 6.5, a .mo path also finds the .l10n.php beside it.
 function analyticstrend_load_textdomain(): void {
 	unload_textdomain( 'analyticstrend' );
-	load_plugin_textdomain( 'analyticstrend', false, dirname( plugin_basename( ANALYTICSTREND_FILE ) ) . '/languages' );
+	$locale = determine_locale();
+	load_textdomain( 'analyticstrend', dirname( ANALYTICSTREND_FILE ) . '/languages/analyticstrend-' . $locale . '.mo', $locale );
 }
 add_action( 'init', 'analyticstrend_load_textdomain' );
 

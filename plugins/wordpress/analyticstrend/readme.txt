@@ -77,7 +77,7 @@ Yes. The script exposes window.analyticsTrend, so a theme or another plugin can 
 
 Not for AnalyticsTrend, with Storage unticked, as it is by default. AnalyticsTrend then sets no cookies and stores nothing in visitors' browsers: it recognises a visitor for one day only, by a hash whose secret is deleted when the day ends.
 
-With Storage ticked, the script keeps a random ID in each visitor's browser, so a visitor is recognised from day to day. In the EU, the EEA and the UK, storing it usually needs the visitor's consent first, and this plugin doesn't ask for it. Tick Storage only when your consent plugin holds the script back until visitors agree, or when your visitors are where storing it needs no consent. See https://analyticstrend.com/docs/guide/storage
+With Storage ticked, the script keeps a random ID in each visitor's browser, so a visitor is recognised from day to day. In the EU, the EEA and the UK, storing it usually needs the visitor's consent first, and this plugin doesn't ask for it. Tick Storage only when your consent plugin holds the script back until visitors agree, or when your visitors are where storing it needs no consent. See [When to turn Storage on](https://analyticstrend.com/docs/guide/storage).
 
 Your site may still need a banner for its other plugins, embeds or ads.
 

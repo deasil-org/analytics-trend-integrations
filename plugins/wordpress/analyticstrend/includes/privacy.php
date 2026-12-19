@@ -12,7 +12,9 @@ function analyticstrend_add_privacy_text(): void {
 	}
 	$paragraphs = array(
 		__( 'This site counts its visits with AnalyticsTrend. It sets no cookies.', 'analyticstrend' ),
-		__( 'Your browser keeps a random identifier for this site in its own storage. It is not made from anything about you or your device, and it can’t be matched with any other site.', 'analyticstrend' ),
+		'1' === get_option( 'analyticstrend_storage', '0' )
+			? __( 'Your browser keeps a random identifier for this site in its own storage. It is not made from anything about you or your device, and it can’t be matched with any other site.', 'analyticstrend' )
+			: __( 'Nothing is stored in your browser. To count you once a day, AnalyticsTrend makes a code from your IP address and browser with a secret that is deleted at the end of the day, so you can’t be recognised the next day.', 'analyticstrend' ),
 		__( 'With each page you view, AnalyticsTrend receives the page’s path, the site that linked you here (its name only), any campaign tags on the link you arrived from, and how long the page was visible. From your browser’s request it reads your country (in some countries your region), your browser, operating system and kind of device, and the language your browser asks for. Your IP address is used to find the country and is then discarded, never stored.', 'analyticstrend' ),
 		__( 'If your browser sends Global Privacy Control, you are not counted.', 'analyticstrend' ),
 	);

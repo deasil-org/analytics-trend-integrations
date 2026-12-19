@@ -1,6 +1,6 @@
 <?php
 /**
- * Settings → AnalyticsTrend: the write key and two choices.
+ * Settings → AnalyticsTrend: the write key and three choices.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -67,6 +67,17 @@ function analyticstrend_register_settings(): void {
 			'sanitize_callback' => 'analyticstrend_sanitize_flag',
 		)
 	);
+	// Off by default: nothing is kept in visitors' browsers. It matches the
+	// Storage setting of the project in AnalyticsTrend.
+	register_setting(
+		'analyticstrend',
+		'analyticstrend_storage',
+		array(
+			'type'              => 'string',
+			'default'           => '0',
+			'sanitize_callback' => 'analyticstrend_sanitize_flag',
+		)
+	);
 }
 // On init rather than admin_init, so a key saved any other way (WP-CLI,
 // another plugin) is checked the same way.
@@ -84,6 +95,7 @@ function analyticstrend_settings_page(): void {
 	$key          = (string) get_option( 'analyticstrend_write_key', '' );
 	$skip_editors = '1' === get_option( 'analyticstrend_skip_editors', '1' );
 	$link_events  = '1' === get_option( 'analyticstrend_link_events', '0' );
+	$storage      = '1' === get_option( 'analyticstrend_storage', '0' );
 	?>
 	<div class="wrap">
 		<h1>AnalyticsTrend</h1>
@@ -107,6 +119,17 @@ function analyticstrend_settings_page(): void {
 					<th scope="row"><?php esc_html_e( 'Links', 'analyticstrend' ); ?></th>
 					<td>
 						<label><input type="checkbox" name="analyticstrend_link_events" value="1" <?php checked( $link_events ); ?> /> <?php esc_html_e( 'Count clicks on links to other sites, and file downloads', 'analyticstrend' ); ?></label>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Storage', 'analyticstrend' ); ?></th>
+					<td>
+						<label><input type="checkbox" name="analyticstrend_storage" value="1" aria-describedby="analyticstrend_storage_help" <?php checked( $storage ); ?> /> <?php esc_html_e( 'Storage: keep a random ID in visitors’ browsers', 'analyticstrend' ); ?></label>
+						<p class="description" id="analyticstrend_storage_help">
+							<?php esc_html_e( 'Off, nothing is stored on visitors’ devices, and AnalyticsTrend needs no consent banner. A visitor is recognised for one day, so retention and new vs returning visitors leave them out.', 'analyticstrend' ); ?>
+							<?php esc_html_e( 'On, a random ID stays in each visitor’s browser, so they are recognised from day to day. In the EU and the UK that usually needs the visitor’s consent first. Tick it only when Storage is on in your project’s settings.', 'analyticstrend' ); ?>
+							<a href="<?php echo esc_url( analyticstrend_docs_url( 'guide/storage' ) ); ?>"><?php esc_html_e( 'When to turn Storage on', 'analyticstrend' ); ?></a>
+						</p>
 					</td>
 				</tr>
 			</table>

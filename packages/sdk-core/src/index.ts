@@ -1,4 +1,4 @@
-export { createClient } from "./client.ts";
+export { createClient, createMemoryAdapter } from "./client.ts";
 export {
   ANONYMOUS_ID_STORAGE_KEY,
   DEFAULT_ENDPOINT,

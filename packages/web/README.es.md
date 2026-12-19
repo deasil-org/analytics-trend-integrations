@@ -19,8 +19,9 @@ const analytics = init({ writeKey: "wk_your_key_here" });
 analytics.track("page_view");
 ```
 
-`init` envía lo que quedó pendiente de una visita anterior y vuelve a vaciar la cola cuando se
-abandona la página.
+`init` envía los eventos cuando se abandona la página, y antes si ya esperan suficientes. Los que
+aún no salieron cuando la página se va se pierden: la cola se guarda en memoria, nunca en el
+dispositivo.
 
 **Las aplicaciones de una sola página necesitan una línea más.** `init` se ejecuta una vez por
 carga de documento, así que, sin más, solo cuenta las primeras cargas y la navegación del lado del
@@ -36,6 +37,26 @@ Solo cuenta la ruta: una nueva cadena de consulta o un nuevo fragmento, por sí 
 página. Si tu aplicación ya envía su propio `page_view` en cada cambio de ruta, una vista de página
 de la página recién contada no se vuelve a enviar, así que activarlo no cuenta una página dos
 veces. La etiqueta script cuenta las vistas de página así por defecto.
+
+## Almacenamiento
+
+Por defecto no se guarda nada en el dispositivo del visitante y no se envía ningún ID.
+AnalyticsTrend reconoce al visitante durante un día, por un hash cuyo secreto se borra cuando
+termina el día, así que la retención y los visitantes nuevos y recurrentes lo dejan fuera. Para
+guardar un ID aleatorio en el navegador del visitante, activa el almacenamiento en los ajustes
+del proyecto y pasa `storage: "on"`:
+
+```js
+const analytics = init({ writeKey: "wk_your_key_here", storage: "on" });
+```
+
+En la etiqueta script, es `data-storage="on"`. Solo el valor exacto `on` guarda un ID; cualquier
+otro valor no guarda nada. El ID, `analyticstrend.anonymousId` en el almacenamiento local, es lo
+único que se guarda. Donde la ley pide antes el consentimiento, pasa `on` solo a los visitantes
+que aceptaron. Cuándo activarlo y qué te pide: https://analyticstrend.com/docs/es/guide/storage
+
+**Cambió en 0.10.0:** las versiones anteriores siempre guardaban un ID. Para conservarlo, añade
+`storage: "on"`.
 
 ## Qué se captura
 

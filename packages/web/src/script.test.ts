@@ -114,6 +114,22 @@ describe("startFromScript", () => {
     });
   });
 
+  // The value goes to init unchanged, which stores an ID only for exactly "on".
+  it("data-storage=on on the tag keeps an ID, and any other value stores nothing", () => {
+    for (const value of ["on", "off", "ON", "true", ""]) {
+      const { start } = fakeStart();
+      startFromScript(tag({ writeKey: "wk_123", storage: value }), {} as Window, start);
+      expect(start).toHaveBeenCalledWith({ writeKey: "wk_123", pageViews: "history", storage: value });
+    }
+    const { start } = fakeStart();
+    startFromScript(tag({ writeKey: "wk_123" }), {} as Window, start);
+    expect(start.mock.calls[0]?.[0]).not.toHaveProperty("storage");
+
+    const fromConfig = fakeStart();
+    startFromScript(null, { analyticsTrendConfig: { writeKey: "wk_123", storage: "on" } } as Window, fromConfig.start);
+    expect(fromConfig.start.mock.calls[0]?.[0]).toMatchObject({ storage: "on" });
+  });
+
   it("counts automated browsers only with data-count-automated=\"true\"", () => {
     const { start } = fakeStart();
     startFromScript(tag({ writeKey: "wk_123", countAutomated: "1" }), {} as Window, start);

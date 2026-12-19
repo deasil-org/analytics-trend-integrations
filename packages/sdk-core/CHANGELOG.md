@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- **`anonymousId` is optional.** A client without one sends batches without the field, for a website with Storage off.
+- **`createMemoryAdapter()`** keeps the queue in memory for the page's life, writing nothing to the device.
+
 ## 0.2.1
 
 - **The README in French, Spanish, Portuguese and German.** `README.fr.md`, `README.es.md`, `README.pt-BR.md` and `README.de.md` ship beside `README.md`, each README starts with a line linking to the others, and the package lists translated keywords for npm search. No change to what the package does.

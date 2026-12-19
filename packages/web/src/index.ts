@@ -1,12 +1,12 @@
-import { ENGAGEMENT_EVENT, type IncomingEvent } from "@analyticstrend/event-schema";
+import { ENGAGEMENT_EVENT } from "@analyticstrend/event-schema";
 import {
   createClient,
+  createMemoryAdapter,
   isRetryableStatus,
   ANONYMOUS_ID_STORAGE_KEY,
   DEFAULT_ENDPOINT,
   DEFAULT_FLUSH_AT,
   type AnalyticsError,
-  type StorageAdapter,
   type TransportAdapter,
 } from "@analyticstrend/sdk-core";
 import { createCapture } from "./capture.ts";
@@ -30,43 +30,13 @@ const ANON_KEY = ANONYMOUS_ID_STORAGE_KEY;
 // host page has keepalive requests of its own sharing the same budget.
 const KEEPALIVE_MAX_BODY_BYTES = 60 * 1024;
 
-// The queue key is namespaced by write key because two kits can share a page —
-// a tag manager alongside a hardcoded snippet, or two of our own products on
-// one site. Each init() builds its own client, and a client's serialization
-// orders only its own operations, so a shared key means one client reads the
-// other's queued events out of storage and ships them under its own write key.
-// The anonymous id key is deliberately NOT namespaced: it identifies the
-// visitor, not the product, and two kits on one page see the same person.
+// Where versions before 0.10 kept each write key's queue of unsent events.
+// The queue now lives in memory, in both modes, so the ID is the one thing a
+// site with Storage on declares; every load removes the old key. The ID key is
+// not namespaced: it identifies the visitor, not the product, and two kits on
+// one page see the same person.
 function queueKey(writeKey: string): string {
   return `${QUEUE_KEY_PREFIX}.${writeKey}`;
-}
-
-// Every read and write goes through localStorage rather than memory: a page
-// can be closed, reloaded or navigated away from at any moment, and an
-// in-memory queue goes with it. JSON.parse always yields a fresh array, so
-// read() never hands the client a live reference into the adapter's own state.
-export function createLocalStorageAdapter(storage: Storage, writeKey: string): StorageAdapter {
-  const key = queueKey(writeKey);
-  return {
-    async read() {
-      try {
-        const raw = storage.getItem(key);
-        const parsed: unknown = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? (parsed as IncomingEvent[]) : [];
-      } catch {
-        // Corrupt or unreadable storage must never break the host page —
-        // losing a few queued events is strictly better than throwing.
-        return [];
-      }
-    },
-    async write(events) {
-      try {
-        storage.setItem(key, JSON.stringify(events));
-      } catch {
-        // Quota exceeded or storage disabled (private mode): drop silently.
-      }
-    },
-  };
 }
 
 function createMemoryStorage(): Storage {
@@ -95,15 +65,40 @@ function createMemoryStorage(): Storage {
 // — a Storage object that exists and then throws from a method, which is what
 // quota exhaustion looks like — and neither guard subsumes the other.
 export function safeLocalStorage(): Storage {
+  return usableStorage(pageStorage());
+}
+
+// The storage given when it can be used, or one in memory for the page's life.
+function usableStorage(candidate: Storage | undefined): Storage {
   try {
-    // The property read is the throwing operation, so it must happen inside
-    // the try. Touching a key as well proves the object is actually usable
-    // rather than merely present.
-    const candidate = localStorage;
+    // Touching a key proves the object is actually usable rather than merely
+    // present.
+    if (!candidate) return createMemoryStorage();
     candidate.getItem(ANON_KEY);
     return candidate;
   } catch {
     return createMemoryStorage();
+  }
+}
+
+// The page's localStorage, or undefined where reading the property throws.
+// The property read is the throwing operation, so it happens inside the try.
+function pageStorage(): Storage | undefined {
+  try {
+    return localStorage;
+  } catch {
+    return undefined;
+  }
+}
+
+// Removing is not storing: a site with Storage off still clears what an
+// earlier visit left, with removeItem alone, never getItem or setItem.
+// Remembering that it already did would itself be storage.
+function removeQuietly(storage: Storage | undefined, key: string): void {
+  try {
+    storage?.removeItem(key);
+  } catch {
+    // Storage refusing is the same as there being nothing to remove.
   }
 }
 
@@ -172,10 +167,11 @@ export function createTransport(endpoint: string): TransportAdapter {
         // never drain, until it filled to maxQueue and started evicting.
         //
         // Dropping keepalive instead means the request may be cancelled by the
-        // unload, which fails retryably and keeps the queue — recoverable on
-        // the next load's startup flush. Classifying it as permanent would be
-        // worse still: it would discard events we can send perfectly well on
-        // an ordinary flush.
+        // unload, which fails retryably and keeps the queue in memory: sent on
+        // a later flush if the page stays (a cancelled navigation, the
+        // back-forward cache), lost with it if it goes. Classifying it as
+        // permanent would be worse still: it would discard events we can send
+        // perfectly well on an ordinary flush.
         const keepalive =
           context?.unloading === true &&
           new TextEncoder().encode(body).length <= KEEPALIVE_MAX_BODY_BYTES;
@@ -227,8 +223,8 @@ export type WebClient = ReturnType<typeof createClient> & {
 };
 
 // What init returns for a browser that asked not to be tracked, or is not
-// counted: the same shape, doing nothing. No identifier, no listeners, no
-// startup flush.
+// counted: the same shape, doing nothing. No identifier, no listeners, and
+// nothing removed from the device unless asked.
 function inertClient(): WebClient {
   return { enabled: false, track: async () => {}, flush: async () => {} };
 }
@@ -237,18 +233,18 @@ function inertClient(): WebClient {
 // requires erasure on the signal, which asks for no further processing, and
 // some customers will want the default to leave the device as it was.
 function clearStoredData(writeKey: string): void {
-  const storage = safeLocalStorage();
-  for (const key of [ANON_KEY, queueKey(writeKey)]) {
-    try {
-      storage.removeItem(key);
-    } catch {
-      // Storage refusing is the same as there being nothing to remove.
-    }
-  }
+  const storage = pageStorage();
+  for (const key of [ANON_KEY, queueKey(writeKey)]) removeQuietly(storage, key);
 }
 
 export function init(options: {
   writeKey: string;
+  // Only "on" keeps a random ID in the visitor's browser, so the visitor is
+  // recognised from day to day; where the law asks, only once they agree.
+  // Anything else, or nothing, stores nothing and sends no ID: the collector
+  // counts the visitor by a hash that lasts one day. Match the project's
+  // Storage setting.
+  storage?: string;
   endpoint?: string;
   appVersion?: string;
   // Diagnostic only, and deliberately without a default: this code runs in a
@@ -299,18 +295,22 @@ export function init(options: {
   if (!options.countAutomatedBrowsers && automatedBrowser()) return inertClient();
 
   const endpoint = options.endpoint ?? DEFAULT_ENDPOINT;
-  // Resolved once and shared by both call sites below, so a page where the
-  // property access throws gets one memory store rather than two that cannot
-  // see each other's writes.
-  const storage = safeLocalStorage();
+  // Read once: the property access is what throws where site data is blocked.
+  const device = pageStorage();
+  removeQuietly(device, queueKey(options.writeKey));
+  // Only the exact value: "ON", "true" or a stray space store nothing.
+  const keepsId = options.storage === "on";
+  if (!keepsId) removeQuietly(device, ANON_KEY);
 
   const client = createClient({
     writeKey: options.writeKey,
     client: "web",
     clientVersion: WEB_SDK_VERSION,
     appVersion: options.appVersion,
-    anonymousId: getOrCreateWebAnonymousId(storage),
-    storage: createLocalStorageAdapter(storage, options.writeKey),
+    ...(keepsId ? { anonymousId: getOrCreateWebAnonymousId(usableStorage(device)) } : {}),
+    // The page's life only, in both modes: unsent events leave in the unload
+    // flush below, or are lost with the page.
+    storage: createMemoryAdapter(),
     transport: createTransport(endpoint),
     onError: options.onError,
     flushAt: DEFAULT_FLUSH_AT,
@@ -336,18 +336,6 @@ export function init(options: {
     }
   });
 
-  // The startup flush, and it is load-bearing rather than an optimisation.
-  // Anything left queued by an unload flush that was cancelled mid-request —
-  // including the oversized batch that deliberately went without keepalive
-  // above — would otherwise wait for the next tab hide, which would take the
-  // same unloading path and fail the same way. This is the one trigger that
-  // retries under ordinary conditions, with no time pressure and no size cap,
-  // so it is what actually drains a queue the unload path could not.
-  //
-  // Fire-and-forget, and without the unloading flag: init must not become
-  // async or block the page, and flush resolves rather than rejects by
-  // contract, so there is nothing here to catch.
-  void client.flush();
 
   if (options.autoCapture === false) return watchPage({ ...client, enabled: true }, options);
 

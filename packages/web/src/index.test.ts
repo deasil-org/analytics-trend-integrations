@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { EventBatch } from "@analyticstrend/event-schema";
 import { WEB_SDK_VERSION } from "./version.ts";
 import {
-  createLocalStorageAdapter,
   createTransport,
   getOrCreateWebAnonymousId,
   init,
@@ -78,52 +77,6 @@ afterEach(() => {
 
 const WRITE_KEY = "wk_test";
 
-describe("createLocalStorageAdapter", () => {
-  it("round-trips the queue", async () => {
-    const adapter = createLocalStorageAdapter(fakeStorage(), WRITE_KEY);
-
-    expect(await adapter.read()).toEqual([]);
-
-    await adapter.write([{ name: "page_view", ts: "2026-09-09T12:00:00.000Z" }]);
-    expect(await adapter.read()).toEqual([{ name: "page_view", ts: "2026-09-09T12:00:00.000Z" }]);
-  });
-
-  it("returns an empty queue when the stored value is corrupt", async () => {
-    const storage = fakeStorage();
-    storage.setItem(`analyticstrend.queue.${WRITE_KEY}`, "{not json");
-
-    expect(await createLocalStorageAdapter(storage, WRITE_KEY).read()).toEqual([]);
-  });
-
-  it("returns an empty queue when reading throws", async () => {
-    const adapter = createLocalStorageAdapter(fakeStorage({ getItem: storageDisabled }), WRITE_KEY);
-
-    await expect(adapter.read()).resolves.toEqual([]);
-  });
-
-  it("swallows a quota-exceeded write rather than rejecting", async () => {
-    const adapter = createLocalStorageAdapter(fakeStorage({ setItem: quotaExceeded }), WRITE_KEY);
-
-    await expect(
-      adapter.write([{ name: "page_view", ts: "2026-09-09T12:00:00.000Z" }]),
-    ).resolves.toBeUndefined();
-  });
-
-  // Two kits on one page — a tag manager plus a hardcoded snippet, or two of
-  // our own products — share one localStorage. An unnamespaced key means one
-  // client reads the other's queue and ships it under its own write key.
-  it("keeps two write keys' queues apart in one storage", async () => {
-    const storage = fakeStorage();
-    const first = createLocalStorageAdapter(storage, "wk_first");
-    const second = createLocalStorageAdapter(storage, "wk_second");
-
-    await first.write([{ name: "first_event", ts: "2026-09-09T12:00:00.000Z" }]);
-
-    expect(await second.read()).toEqual([]);
-    expect(await first.read()).toEqual([{ name: "first_event", ts: "2026-09-09T12:00:00.000Z" }]);
-  });
-});
-
 describe("safeLocalStorage", () => {
   it("returns the real storage when it is usable", () => {
     const real = fakeStorage();
@@ -135,19 +88,18 @@ describe("safeLocalStorage", () => {
   it("falls back to memory when the localStorage property itself throws", async () => {
     stubThrowingLocalStorageProperty();
 
-    const adapter = createLocalStorageAdapter(safeLocalStorage(), WRITE_KEY);
-
-    await adapter.write([{ name: "page_view", ts: "2026-09-09T12:00:00.000Z" }]);
-    expect(await adapter.read()).toHaveLength(1);
+    // The ID kept for the page's life, in memory.
+    const storage = safeLocalStorage();
+    storage.setItem("key", "value");
+    expect(storage.getItem("key")).toBe("value");
   });
 
   it("falls back to memory when the storage object exists but cannot be used", async () => {
     vi.stubGlobal("localStorage", fakeStorage({ getItem: storageDisabled }));
 
-    const adapter = createLocalStorageAdapter(safeLocalStorage(), WRITE_KEY);
-
-    await adapter.write([{ name: "page_view", ts: "2026-09-09T12:00:00.000Z" }]);
-    expect(await adapter.read()).toHaveLength(1);
+    const storage = safeLocalStorage();
+    storage.setItem("key", "value");
+    expect(storage.getItem("key")).toBe("value");
   });
 });
 
@@ -469,21 +421,23 @@ describe("init", () => {
   // Without a startup flush, a queue left behind by an unload flush that could
   // not use keepalive waits for the next tab hide — which takes the same
   // unloading path and fails the same way. This is the recovery trigger.
-  it("flushes a queue left over from a previous page load", async () => {
-    const storage = fakeStorage();
-    storage.setItem(
-      `analyticstrend.queue.${WRITE_KEY}`,
-      JSON.stringify([{ name: "page_view", ts: "2026-09-09T12:00:00.000Z" }]),
-    );
-    const { fetchMock } = stubPage(storage);
+  // The queue lives in memory in both modes. One an earlier version stored is
+  // removed on load, in either mode, and its few events are dropped, not sent.
+  it("removes a queue an earlier version stored, without sending it", async () => {
+    for (const storageOption of [undefined, "on"]) {
+      const storage = fakeStorage();
+      storage.setItem(
+        `analyticstrend.queue.${WRITE_KEY}`,
+        JSON.stringify([{ name: "page_view", ts: "2026-09-09T12:00:00.000Z" }]),
+      );
+      const { fetchMock } = stubPage(storage);
 
-    init({ writeKey: WRITE_KEY });
-    await settle();
+      init({ writeKey: WRITE_KEY, storage: storageOption });
+      await settle();
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    // Ordinary conditions: no time pressure, so no keepalive and no size cap.
-    expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ keepalive: false });
-    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)).events).toHaveLength(1);
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(storage.getItem(`analyticstrend.queue.${WRITE_KEY}`)).toBeNull();
+    }
   });
 
   // Page views on in-app navigation. The History API is
@@ -637,7 +591,7 @@ describe("init", () => {
   it("ships events under the web client kind and the caller's write key", async () => {
     const { listeners, fetchMock } = stubPage(fakeStorage());
 
-    const client = init({ writeKey: WRITE_KEY, appVersion: "1.2.3" });
+    const client = init({ writeKey: WRITE_KEY, appVersion: "1.2.3", storage: "on" });
     await settle();
     await client.track("page_view", { path: "/pricing" });
     fetchMock.mockClear();
@@ -736,8 +690,8 @@ describe("init", () => {
   it("shares one anonymous id across two clients on a page", async () => {
     const { fetchMock } = stubPage(fakeStorage());
 
-    const first = init({ writeKey: "wk_first" });
-    const second = init({ writeKey: "wk_second" });
+    const first = init({ writeKey: "wk_first", storage: "on" });
+    const second = init({ writeKey: "wk_second", storage: "on" });
     await settle();
     await first.track("first_event");
     await second.track("second_event");
@@ -754,12 +708,13 @@ describe("init", () => {
   it("does not throw when the anonymous id cannot be persisted", () => {
     stubPage(fakeStorage({ setItem: quotaExceeded }));
 
-    expect(() => init({ writeKey: WRITE_KEY })).not.toThrow();
+    expect(() => init({ writeKey: WRITE_KEY, storage: "on" })).not.toThrow();
   });
 
   it("does not throw when storage cannot be read at all", () => {
     stubPage(fakeStorage({ getItem: storageDisabled }));
 
+    expect(() => init({ writeKey: WRITE_KEY, storage: "on" })).not.toThrow();
     expect(() => init({ writeKey: WRITE_KEY })).not.toThrow();
   });
 
@@ -768,6 +723,7 @@ describe("init", () => {
     stubThrowingLocalStorageProperty();
 
     expect(() => init({ writeKey: WRITE_KEY })).not.toThrow();
+    expect(() => init({ writeKey: WRITE_KEY, storage: "on" })).not.toThrow();
     // And the client is not merely alive but usable.
     await expect(init({ writeKey: WRITE_KEY }).track("page_view")).resolves.toBeUndefined();
   });
@@ -776,19 +732,21 @@ describe("init", () => {
   // the memory-fallback path it hands the anonymous id one store and the
   // queue adapter another, so the queue written is not the queue read.
   it("resolves the page's storage exactly once", () => {
-    stubPage(fakeStorage());
-    const property = stubThrowingLocalStorageProperty();
+    for (const storageOption of [undefined, "on"]) {
+      stubPage(fakeStorage());
+      const property = stubThrowingLocalStorageProperty();
 
-    init({ writeKey: WRITE_KEY });
+      init({ writeKey: WRITE_KEY, storage: storageOption });
 
-    expect(property.reads()).toBe(1);
+      expect(property.reads()).toBe(1);
+    }
   });
 
   it("does not throw in an insecure context where randomUUID is missing", () => {
     stubPage(fakeStorage());
     vi.stubGlobal("crypto", {});
 
-    expect(() => init({ writeKey: WRITE_KEY })).not.toThrow();
+    expect(() => init({ writeKey: WRITE_KEY, storage: "on" })).not.toThrow();
   });
 
   describe("engagement", () => {
@@ -983,6 +941,7 @@ describe("init and Global Privacy Control", () => {
       writeKey: WRITE_KEY,
       respectGlobalPrivacyControl: false,
       clearDataOnGlobalPrivacyControl: true,
+      storage: "on",
     });
     await client.track("page_view");
     await client.flush();
@@ -1054,5 +1013,143 @@ describe("init and automated browsers", () => {
 
     stubPage(fakeStorage(), undefined);
     expect(init({ writeKey: WRITE_KEY }).enabled).toBe(true);
+  });
+});
+
+describe("init and Storage", () => {
+  // A website's Storage setting, off unless the site says "on". Off, the
+  // script keeps nothing on the device and sends no ID: the collector counts
+  // the visitor by a hash that lasts one day. On, it keeps one random ID.
+  const ANON = "analyticstrend.anonymousId";
+  const QUEUE = `analyticstrend.queue.${WRITE_KEY}`;
+
+  type Call = [method: string, ...args: unknown[]];
+
+  // A storage that records every call made on it.
+  function recordingStorage(initial: Record<string, string> = {}): Storage & { calls: Call[] } {
+    const map = new Map(Object.entries(initial));
+    const calls: Call[] = [];
+    return {
+      calls,
+      get length() {
+        calls.push(["length"]);
+        return map.size;
+      },
+      clear: () => void (calls.push(["clear"]), map.clear()),
+      getItem: (key: string) => (calls.push(["getItem", key]), map.get(key) ?? null),
+      key: (index: number) => (calls.push(["key", index]), [...map.keys()][index] ?? null),
+      removeItem: (key: string) => void (calls.push(["removeItem", key]), map.delete(key)),
+      setItem: (key: string, value: string) => void (calls.push(["setItem", key]), map.set(key, value)),
+    } as Storage & { calls: Call[] };
+  }
+
+  function stubPage(storage: Storage, navigatorValue: object = {}) {
+    const listeners = new Map<string, () => void>();
+    const touched: string[] = [];
+    vi.stubGlobal("location", { href: "https://shop.example/", origin: "https://shop.example" });
+    const doc = { visibilityState: "visible", referrer: "" };
+    Object.defineProperty(doc, "cookie", {
+      get: () => (touched.push("document.cookie"), ""),
+      set: () => void touched.push("document.cookie"),
+    });
+    vi.stubGlobal("document", doc);
+    vi.stubGlobal("localStorage", storage);
+    vi.stubGlobal("sessionStorage", new Proxy({}, { get: () => touched.push("sessionStorage") }));
+    vi.stubGlobal("indexedDB", new Proxy({}, { get: () => touched.push("indexedDB") }));
+    vi.stubGlobal("navigator", navigatorValue);
+    vi.stubGlobal("addEventListener", (type: string, listener: () => void) => {
+      listeners.set(type, listener);
+    });
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200 });
+    vi.stubGlobal("fetch", fetchMock);
+    return { listeners, fetchMock, touched };
+  }
+
+  const bodies = (fetchMock: ReturnType<typeof vi.fn>) =>
+    fetchMock.mock.calls.map((call) => JSON.parse(String(call[1]?.body)) as Record<string, unknown>);
+
+  it("by default, nothing is read from or written to device storage", async () => {
+    const storage = recordingStorage({ [ANON]: "earlier-id" });
+    const { listeners, touched } = stubPage(storage);
+
+    const client = init({ writeKey: WRITE_KEY });
+    await client.track("signup");
+    listeners.get("pagehide")?.();
+    await settle();
+
+    expect(storage.calls.map(([method]) => method)).toEqual(["removeItem", "removeItem"]);
+    expect(storage.calls.map(([, key]) => key).sort()).toEqual([ANON, QUEUE].sort());
+    expect(touched).toEqual([]);
+  });
+
+  it("only the exact value on stores an ID", async () => {
+    for (const value of [undefined, "", "off", "ON", " on", "true", "1", true]) {
+      const storage = recordingStorage();
+      stubPage(storage);
+      init({ writeKey: WRITE_KEY, storage: value as string | undefined });
+      expect(storage.calls.filter(([method]) => method !== "removeItem"), String(value)).toEqual([]);
+    }
+    const storage = recordingStorage();
+    stubPage(storage);
+    init({ writeKey: WRITE_KEY, storage: "on" });
+    expect(storage.calls).toContainEqual(["setItem", ANON]);
+  });
+
+  it("without storage, the batch carries no ID", async () => {
+    const { fetchMock } = stubPage(recordingStorage());
+
+    const client = init({ writeKey: WRITE_KEY });
+    await client.track("signup");
+    await client.flush();
+
+    const [body] = bodies(fetchMock);
+    expect(body).toMatchObject({ writeKey: WRITE_KEY, client: "web" });
+    expect("anonymousId" in body!).toBe(false);
+  });
+
+  it("without storage, unsent events still leave on pagehide", async () => {
+    const { listeners, fetchMock } = stubPage(recordingStorage());
+
+    const client = init({ writeKey: WRITE_KEY, autoCapture: false });
+    await settle();
+    await client.track("signup");
+    fetchMock.mockClear();
+    listeners.get("pagehide")?.();
+    await settle();
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ keepalive: true });
+    expect((bodies(fetchMock)[0]!.events as { name: string }[]).map((event) => event.name)).toEqual(["signup"]);
+  });
+
+  it("with storage on, only the ID is stored", async () => {
+    const storage = recordingStorage({ [QUEUE]: "[]" });
+    const { fetchMock } = stubPage(storage);
+
+    const client = init({ writeKey: WRITE_KEY, storage: "on" });
+    await client.track("signup");
+    await client.track("upgrade");
+
+    expect(storage.calls.filter(([method]) => method === "setItem")).toEqual([["setItem", ANON]]);
+    expect(storage.calls).toContainEqual(["removeItem", QUEUE]);
+    expect(storage.calls).not.toContainEqual(["removeItem", ANON]);
+
+    await client.flush();
+    expect(bodies(fetchMock).at(-1)!.anonymousId).toBe(storage.getItem(ANON));
+  });
+
+  it("without storage, a browser sending Global Privacy Control sends nothing", async () => {
+    const storage = recordingStorage({ [ANON]: "earlier-id" });
+    const { fetchMock, listeners } = stubPage(storage, { globalPrivacyControl: true });
+
+    const client = init({ writeKey: WRITE_KEY });
+    await client.track("signup");
+    await client.flush();
+    await settle();
+
+    expect(client.enabled).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(listeners.size).toBe(0);
+    expect(storage.calls).toEqual([]);
   });
 });

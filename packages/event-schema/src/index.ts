@@ -114,7 +114,10 @@ export type EventBatch = {
   client: ClientKind;
   clientVersion: string;
   appVersion?: string;
-  anonymousId: string;
+  // Absent only from a website's batch when its Storage is off: nothing is
+  // kept on the device, and the collector counts the visitor by the day's
+  // hash. An extension or an app always sends its own.
+  anonymousId?: string;
   // false when the person has declined location — Firefox's locationInfo
   // permission — so the collector must not work a country or region out of
   // the request's address. Absent means no such choice was offered.
@@ -181,7 +184,11 @@ export function validateEnvelope(input: unknown): EnvelopeValidationResult {
   if (input.appVersion !== undefined && !isNonEmptyString(input.appVersion, LIMITS.MAX_ID_LENGTH)) {
     return { ok: false, error: "appVersion must be a non-empty string when present" };
   }
-  if (!isNonEmptyString(input.anonymousId, LIMITS.MAX_ID_LENGTH)) {
+  // A website may send no ID (Storage off); an empty one counts as none.
+  const noId =
+    input.client === "web" &&
+    (input.anonymousId === undefined || input.anonymousId === null || input.anonymousId === "");
+  if (!noId && !isNonEmptyString(input.anonymousId, LIMITS.MAX_ID_LENGTH)) {
     // Separated from the generic "required" message because an over-long id is
     // a real and confusable case: an integrator who substitutes their own user
     // identifier for the generated one sends something past 64 characters, and
@@ -209,7 +216,7 @@ export function validateEnvelope(input: unknown): EnvelopeValidationResult {
       client: input.client,
       clientVersion: input.clientVersion,
       appVersion: input.appVersion as string | undefined,
-      anonymousId: input.anonymousId,
+      ...(noId ? {} : { anonymousId: input.anonymousId as string }),
       // Only false withholds; any other value is dropped rather than read as
       // a choice the SDK never makes.
       ...(input.location === false ? { location: false as const } : {}),

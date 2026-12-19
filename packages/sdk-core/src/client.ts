@@ -1,5 +1,11 @@
-import { EVENT_NAME_PATTERN, LIMITS } from "@analyticstrend/event-schema";
-import type { AnalyticsError, ClientOptions, SendContext, SendResult } from "./types.ts";
+import { EVENT_NAME_PATTERN, LIMITS, type IncomingEvent } from "@analyticstrend/event-schema";
+import type {
+  AnalyticsError,
+  ClientOptions,
+  SendContext,
+  SendResult,
+  StorageAdapter,
+} from "./types.ts";
 
 const DEFAULT_MAX_QUEUE = 500;
 
@@ -36,6 +42,21 @@ function requirePositiveInteger(name: string, value: number): void {
 // storage adapter because the environments that matter most — MV3 service
 // workers and Firefox event pages — are torn down without warning, and an
 // in-memory queue would simply vanish with them.
+// A queue kept for the page's life only: nothing is written to the device.
+// Events still unsent when the page goes away leave in the unload flush, or
+// are lost. Each read and write copies, as a stored queue would.
+export function createMemoryAdapter(): StorageAdapter {
+  let queue: IncomingEvent[] = [];
+  return {
+    async read() {
+      return [...queue];
+    },
+    async write(events) {
+      queue = [...events];
+    },
+  };
+}
+
 export function createClient(options: ClientOptions) {
   const maxQueue = options.maxQueue ?? DEFAULT_MAX_QUEUE;
   requirePositiveInteger("maxQueue", maxQueue);
@@ -168,7 +189,8 @@ export function createClient(options: ClientOptions) {
             client: options.client,
             clientVersion: options.clientVersion,
             appVersion: options.appVersion,
-            anonymousId: options.anonymousId,
+            // A website with Storage off has no ID to send.
+            ...(options.anonymousId === undefined ? {} : { anonymousId: options.anonymousId }),
             ...(withholdLocation ? { location: false as const } : {}),
             events: chunk,
           },

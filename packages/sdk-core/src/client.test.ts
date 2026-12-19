@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { EventBatch, IncomingEvent } from "@analyticstrend/event-schema";
-import { createClient } from "./client.ts";
+import { createClient, createMemoryAdapter } from "./client.ts";
 import type {
   AnalyticsError,
   SendContext,
@@ -687,5 +687,41 @@ describe("createClient, a declined location", () => {
     await client.flush();
 
     expect(sent[0]?.location).toBe(false);
+  });
+});
+
+describe("a client without an ID", () => {
+  // A website with Storage off keeps no ID: its batches go without one, and
+  // the collector counts the visitor by the day's hash.
+  it("a client without an ID sends no anonymousId", async () => {
+    const { transport, sent } = fakeTransport();
+    const client = createClient({
+      ...BASE,
+      client: "web",
+      anonymousId: undefined,
+      storage: fakeStorage(),
+      transport,
+    });
+    await client.track("page_view");
+    await client.flush();
+    expect(sent).toHaveLength(1);
+    expect("anonymousId" in sent[0]!).toBe(false);
+  });
+});
+
+describe("createMemoryAdapter", () => {
+  it("the memory adapter keeps the queue for the page's life", async () => {
+    const memory = createMemoryAdapter();
+    expect(await memory.read()).toEqual([]);
+    const events = [{ name: "a", ts: "2026-09-09T12:00:00.000Z" }];
+    await memory.write(events);
+    events.push({ name: "b", ts: "2026-09-09T12:00:01.000Z" });
+    // A copy in and a copy out, as a stored queue would be.
+    expect(await memory.read()).toEqual([{ name: "a", ts: "2026-09-09T12:00:00.000Z" }]);
+    const read = await memory.read();
+    read.length = 0;
+    expect(await memory.read()).toHaveLength(1);
+    // A second adapter is a second page: it starts empty.
+    expect(await createMemoryAdapter().read()).toEqual([]);
   });
 });

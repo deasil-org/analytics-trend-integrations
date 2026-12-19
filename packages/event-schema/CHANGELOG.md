@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0
+
+- **A website's batch may come without `anonymousId`.** A site with Storage off keeps nothing on the visitor's device, so its batches carry no ID and the collector counts the visitor by a hash that lasts one day. An empty ID counts as none. Extension and app batches still need one, with the same error as before, and an ID that is there is still checked for length.
+
 ## 0.8.1
 
 - **The README in French, Spanish, Portuguese and German.** `README.fr.md`, `README.es.md`, `README.pt-BR.md` and `README.de.md` ship beside `README.md`, each README starts with a line linking to the others, and the package lists translated keywords for npm search. No change to what the package does.

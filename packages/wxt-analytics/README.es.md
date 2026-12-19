@@ -11,7 +11,7 @@ Control, y pueden registrar las desinstalaciones. El propio interruptor de WXT l
 npm install @analyticstrend/wxt-analytics @analyticstrend/extension @wxt-dev/analytics@0.5.4
 ```
 
-Usa `@wxt-dev/analytics` 0.5.4 con npm: las versiones 0.5.5 y 0.5.6 publican un script
+Usa `@wxt-dev/analytics` 0.5.4 con npm: las versiones 0.5.5 a 0.5.9 publican un script
 `postinstall` de desarrollo que falla con npm. pnpm, que omite los scripts de instalación de las
 dependencias, funciona con cualquiera de ellas.
 

@@ -15,7 +15,7 @@
   "dependencies": {
     "@analyticstrend/extension": "0.6.1",
     "@analyticstrend/wxt-analytics": "0.1.2",
-    "@wxt-dev/analytics": "0.5.9"
+    "@wxt-dev/analytics": "0.5.4"
   },
   "devDependencies": {
     "typescript": "7.0.2",

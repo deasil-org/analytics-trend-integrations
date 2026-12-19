@@ -11,7 +11,7 @@ Deinstallationen erfassen. Der eigene Ein/Aus-Schalter von WXT steuert all das.
 npm install @analyticstrend/wxt-analytics @analyticstrend/extension @wxt-dev/analytics@0.5.4
 ```
 
-Verwenden Sie `@wxt-dev/analytics` 0.5.4 mit npm: 0.5.5 und 0.5.6 veröffentlichen ein
+Verwenden Sie `@wxt-dev/analytics` 0.5.4 mit npm: 0.5.5 bis 0.5.9 veröffentlichen ein
 `postinstall`-Skript für die Entwicklung, das unter npm fehlschlägt. pnpm, das die
 Installationsskripte von Abhängigkeiten überspringt, funktioniert mit jeder davon.
 

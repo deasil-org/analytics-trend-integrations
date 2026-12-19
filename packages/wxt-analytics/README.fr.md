@@ -12,7 +12,7 @@ tout.
 npm install @analyticstrend/wxt-analytics @analyticstrend/extension @wxt-dev/analytics@0.5.4
 ```
 
-Utilisez `@wxt-dev/analytics` 0.5.4 avec npm : les versions 0.5.5 et 0.5.6 publient un script
+Utilisez `@wxt-dev/analytics` 0.5.4 avec npm : les versions 0.5.5 à 0.5.9 publient un script
 `postinstall` de développement qui échoue sous npm. pnpm, qui ignore les scripts d’installation
 des dépendances, fonctionne avec chacune d’elles.
 

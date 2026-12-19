@@ -11,7 +11,7 @@ on/off switch governs all of it.
 npm install @analyticstrend/wxt-analytics @analyticstrend/extension @wxt-dev/analytics@0.5.4
 ```
 
-Use `@wxt-dev/analytics` 0.5.4 with npm: 0.5.5 and 0.5.6 publish a development `postinstall`
+Use `@wxt-dev/analytics` 0.5.4 with npm: 0.5.5 to 0.5.9 publish a development `postinstall`
 script that fails under npm. pnpm, which skips dependency install scripts, works with any of
 them.
 

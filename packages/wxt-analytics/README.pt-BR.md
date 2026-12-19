@@ -11,7 +11,7 @@ registrar desinstalações. A própria chave liga/desliga do WXT controla tudo i
 npm install @analyticstrend/wxt-analytics @analyticstrend/extension @wxt-dev/analytics@0.5.4
 ```
 
-Use `@wxt-dev/analytics` 0.5.4 com npm: as versões 0.5.5 e 0.5.6 publicam um script `postinstall`
+Use `@wxt-dev/analytics` 0.5.4 com npm: as versões 0.5.5 a 0.5.9 publicam um script `postinstall`
 de desenvolvimento que falha no npm. O pnpm, que pula os scripts de instalação das dependências,
 funciona com qualquer uma delas.
 

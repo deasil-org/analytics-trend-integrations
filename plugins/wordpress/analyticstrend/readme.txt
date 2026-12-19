@@ -2,7 +2,7 @@
 Contributors: analyticstrend
 Tags: analytics, statistics, privacy, cookieless, stats
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.1.0
 License: GPLv2 or later
@@ -87,6 +87,7 @@ AnalyticsTrend sets no cookies, and by default stores nothing in visitors' brows
 = 1.1.0 =
 * Storage, off by default. Visitors' browsers now keep nothing: a visitor is recognised for one day, so retention and new vs returning visitors leave them out. Tick Storage, and turn it on in your project's settings, to keep a random ID in visitors' browsers as 1.0.0 did. In the EU and the UK that usually needs their consent first.
 * The bundled script is @analyticstrend/web 0.10.0.
+* Tested with WordPress 7.2.
 
 = 1.0.0 =
 * First version: the AnalyticsTrend script on every public page, with the write key, leaving out administrators and editors, and optional link and download events.

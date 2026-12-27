@@ -70,6 +70,12 @@ translations, and then `pnpm i18n:lock` records the English they were made from.
 fails when a translation is missing, or when an English README has changed since the lock was
 last written.
 
+## Before a push
+
+Pushing runs every check first, through a hook that `pnpm install` turns on: a push with a
+failing test stops, and names it. `node scripts/pre-push.mjs --now` runs them without
+pushing. The WordPress plugin's take about four minutes.
+
 ## Releasing
 
 Raise the version in the package's `package.json` and add a line to its `CHANGELOG.md`,
